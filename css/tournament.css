@@ -1,0 +1,13 @@
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.tabs button{white-space:nowrap}
+.fixture{border-top:1px solid var(--line);padding:12px 0}.fixture:first-of-type{border-top:0}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+.bracket>div{min-width:220px;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.bracket .card{margin:0}
+.winner{text-align:center;background:linear-gradient(150deg,#14693d,#15211c);border-color:var(--green)}
+.winner .score{color:var(--gold)}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--raised);font-size:1.15rem;vertical-align:middle}
+.person{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px;font-weight:500}
+.emoji{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.emoji button{font-size:1.3rem;padding:7px 10px}
+.code{font-size:1.8rem;font-weight:800;letter-spacing:.15em}
+.qr{background:#fff;padding:10px;border-radius:10px;width:200px}.qr svg{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;text-align:center}.stats b{display:block;font-size:1.5rem}
