@@ -1,4 +1,7 @@
 :root{--bg:#0d1512;--card:#15211c;--raised:#1c2c25;--line:#2a3d34;--green:#1f9d5b;--mint:#7be0ab;--text:#f2f7f4;--dim:#9db3a8;--bad:#ff7b72;--gold:#f5c451}
+:root[data-theme=light]{--bg:#f3f8f5;--card:#fff;--raised:#e4efe9;--line:#c3d6cc;--mint:#0f6b3c;--text:#10201a;--dim:#4c6358;--bad:#b3261e;--gold:#a86b00}
+[data-theme=light] .top{background:#dcefe4}[data-theme=light] :is(input,select,textarea){background:#fff}
+[data-theme=light] :is(.main,.on,.wicket,.ball.four,.ball.six,.ball.wkt,#toast){color:#fff!important}[data-theme=light] .winner{background:#dcefe4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;min-height:100vh}
 a{color:var(--mint)}

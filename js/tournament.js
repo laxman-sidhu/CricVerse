@@ -372,6 +372,7 @@ function manageTab() {
       h('p', { class: 'small dim' }, 'Pausing, completing or archiving never deletes any records.')),
     people.length > 0 && h('section', { class: 'card' }, h('h2', {}, 'Who can score'), h('p', { class: 'small dim' }, 'Only make someone a scorer if you trust them. They can score and correct every match here.'),
       people.map(([id, m]) => h('div', { class: 'line' }, h('span', {}, m.playerId ? playerName(m.playerId) : 'Member'), button(m.role === 'scorer' ? 'Remove as scorer' : 'Make scorer', () => act(() => cloud.setRole(tid, id, m.role === 'scorer' ? 'player' : 'scorer'), 'Updated'))))),
+      CV.archive.card({ tid, t, view, matches, cards, redraw: later }),
     h('section', { class: 'card' }, h('h2', {}, 'Other'), h('div', { class: 'row' }, button('Duplicate tournament', duplicate), button('Delete tournament', () => {
       if (prompt('This permanently deletes every match and scorecard. Type DELETE to continue.') === 'DELETE') act(async () => { await cloud.deleteTournament(tid); location.href = 'tournaments.html'; });
     }, 'danger')))
@@ -390,6 +391,7 @@ function draw() {
   const waiting = Object.values(requests).filter(r => r.status === 'pending').length;
   $('tabs').replaceChildren(...Object.entries(TABS).filter(([key]) => key !== 'manage' || isHost()).map(([key, x]) => button(x[0] + (key === 'manage' && waiting ? ' (' + waiting + ')' : ''), () => { location.hash = key; }, key === tab ? 'on' : '')));
   $('content').replaceChildren(...TABS[tab][1]().flat().filter(Boolean));
+  if (isHost()) CV.archive.auto({ tid, t, view, matches, cards, redraw: later });
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(draw, 60); };
 

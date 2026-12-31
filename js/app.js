@@ -3,7 +3,7 @@
 'use strict';
 const CV = root.CV;
 const $ = id => document.getElementById(id);
-
+try { document.documentElement.dataset.theme = localStorage.getItem('cricverse-theme') || 'dark'; } catch (err) { /* storage is blocked */ }
 /* Builds page elements. Text is never treated as HTML, so names cannot inject code. */
 function h(tag, props = {}, ...children) {
   const node = document.createElement(tag);

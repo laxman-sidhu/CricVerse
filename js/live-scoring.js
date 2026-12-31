@@ -259,6 +259,7 @@ async function open(takeOver) {
     return;
   }
   name = CV.namesOf(session.record.setup.teams);
+    if (session.record.finished && !session.match.events.length) { session.close(); location.replace(pageUrl('match.html', tid, mid)); return; }
   $('title').textContent = session.record.info.name;
   $('bar').hidden = false;
   const catchUp = () => { if (cloud.online) session.reconcile().catch(() => {}); };

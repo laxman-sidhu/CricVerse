@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2a1b">
+<title>Demo match | CricVerse</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="top"><a class="brand" href="index.html">Cric<span>Verse</span></a><div id="account" hidden></div></header>
+<main>
+<h1 id="title">Loading match...</h1>
+<p id="details" class="small dim"></p>
+<p id="connection" class="small bad noprint" role="status"></p>
+<section class="card"><div id="board"></div></section>
+<div class="row noprint" style="margin-bottom:12px"><button id="share" hidden>Share</button><button id="print">Print or save PDF</button><button id="download">Download data</button></div>
+<div id="innings"></div>
+</main>
+<script src="js/config.js"></script><script src="js/scoring-engine.js"></script><script src="js/tournament-engine.js"></script><script src="js/offline-manager.js"></script><script src="js/demo-cloud.js"></script><script>CV.useDemo();</script><script src="js/app.js"></script><script src="js/demo-app.js"></script><script src="js/scorecard.js"></script><script src="js/match-view.js"></script>
+</body></html>

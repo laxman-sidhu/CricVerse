@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2a1b">
+<title>Settings | CricVerse</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/tournament.css"></head>
+<body>
+<header class="top"><a class="brand" href="index.html">Cric<span>Verse</span></a><div id="account"></div></header>
+<main>
+<h1>Settings</h1>
+<section class="card"><h2>Connections</h2><div id="status"></div></section>
+<section class="card"><h2>Google Sheets</h2><p class="small dim">Tournament matches save when you open the tournament page after they finish. Single matches save only when you press the button here.</p>
+<div class="row"><button id="testSheets">Test connection</button><button id="singles">Save single matches</button><span id="sheetLink"></span></div></section>
+<section class="card"><h2>Appearance</h2><label id="theme">Theme</label></section>
+<section class="card"><h2>Backups</h2><div id="backups"></div>
+<label style="margin-top:12px">Restore a backup file as a new copy<input id="restore" type="file" accept="application/json,.json"></label></section>
+<section class="card"><h2>Your data</h2><p class="small">Balls marked as waiting are only on the phone that scored them. They cannot be recovered if that phone is lost, or its browser data is cleared, before they upload.</p>
+<a href="check.html">Run the Firebase check</a></section>
+</main>
+<script src="js/config.js"></script><script src="js/scoring-engine.js"></script><script src="js/tournament-engine.js"></script><script src="js/offline-manager.js"></script><script src="js/firebase.js"></script><script src="js/app.js"></script><script src="js/dialogs.js"></script><script src="js/tournament-view.js"></script><script src="js/sheets-sync.js"></script><script src="js/backup.js"></script><script src="js/settings.js"></script>
+</body></html>
