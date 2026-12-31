@@ -28,20 +28,24 @@ function ballStrip(balls) {
 
 const figures = (S, r) => CV.oversText(r.balls, S.rules.ballsPerOver) + '-' + r.m + '-' + r.r + '-' + r.w;
 
+let shown = { text: '', before: '', at: 0 };
+
 function scoreboard(S) {
   const I = S.innings[S.innings.length - 1];
-  if (!I) return h('div', {}, h('div', { class: 'score' }, 'Not started'));
-  const sum = CV.summary(S), over = S.status === 'completed' || S.status === 'abandoned';
-  const status = { live: '● LIVE', break: 'INNINGS BREAK', paused: 'PAUSED' }[S.status];
-  return h('div', {},
-    status && h('div', { class: 'live' }, status),
-    h('div', { class: 'dim' }, S.teams[I.bat].name + (I.superOver ? ' (Super Over)' : '')),
-    h('div', { class: 'row' }, h('span', { class: 'score' }, sum.score), h('span', {}, sum.overs + ' overs')),
-    h('div', { class: 'small dim' }, 'CRR ' + sum.crr.toFixed(2) + (sum.target !== null ? ' · Target ' + sum.target : '')
-      + (sum.rrr !== null && !over ? ' · RRR ' + sum.rrr.toFixed(2) : '')),
-    sum.need !== null && !over && !I.done && h('div', {}, 'Need ' + sum.need + ' from ' + sum.ballsLeft + ' balls'),
-    I.freeHit && !I.done && h('div', { class: 'strike' }, 'FREE HIT'),
-    S.result && h('div', { class: 'strike' }, resultText(S)));
+  if (!I) return h('div', { class: 'board' }, h('div', { class: 'team' }, S.teams.A.name + ' v ' + S.teams.B.name), h('div', { class: 'dim' }, 'Not started yet'));
+  const sum = CV.summary(S), over = S.status === 'completed' || S.status === 'abandoned', perOver = S.rules.ballsPerOver;
+  const status = { live: 'Live', break: 'Innings break', paused: 'Paused' }[S.status];
+  if (sum.score !== shown.text) shown = { text: sum.score, before: shown.text, at: Date.now() };
+  const fact = (label, value) => h('div', {}, h('span', {}, label + ' '), h('b', {}, value));
+  return h('div', { class: 'board' },
+    h('div', { class: 'row between' }, h('span', { class: 'team' }, S.teams[I.bat].name + (I.superOver ? ' (Super Over)' : '')), status && h('span', { class: 'state ' + S.status }, status)),
+    h('div', { class: 'row score-row' }, CV.app.tiles(sum.score, Date.now() - shown.at < 350 ? shown.before : ''), h('span', { class: 'overs' }, h('b', {}, sum.overs), 'of ' + I.maxBalls / perOver + ' overs')),
+    S.result && h('div', { class: 'result' }, resultText(S)),
+    sum.need !== null && !over && !I.done && h('div', { class: 'need' }, 'Need ' + sum.need + ' from ' + sum.ballsLeft + ' balls'),
+    h('div', { class: 'facts' }, fact('Run rate', sum.crr.toFixed(2)), sum.target !== null && fact('Target', String(sum.target)), sum.rrr !== null && !over && fact('Required', sum.rrr.toFixed(2))),
+    I.freeHit && !I.done && h('div', { class: 'free-hit' }, 'Free hit'),
+    S.innings.length > 1 && h('div', { class: 'earlier' }, S.innings.slice(0, -1).map(i => h('div', { class: 'line' },
+      h('span', {}, S.teams[i.bat].name + (i.superOver ? ' (Super Over)' : '')), h('b', {}, i.runs + '/' + i.wickets + ' (' + CV.oversText(i.legal, perOver) + ')')))));
 }
 
 function howOut(r, name) {

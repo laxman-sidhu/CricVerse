@@ -183,7 +183,7 @@ function scoringPad(S, I) {
     mode === 'nb' && h('div', { class: 'row', style: 'margin-bottom:8px' }, [['bat', 'Off the bat'], ['b', 'Byes'], ['lb', 'Leg byes']].map(([key, text]) =>
       h('button', { class: off === key ? 'on' : '', onclick: () => { off = key; draw(true); } }, text))),
     h('div', { class: 'pad' },
-      [0, 1, 2, 3, 4, 5, 6].map(n => h('button', { disabled: n === 0 && (mode === 'b' || mode === 'lb'), onclick: tap(n) }, String(n))),
+      [0, 1, 2, 3, 4, 5, 6].map(n => h('button', { class: 'n' + n, disabled: n === 0 && (mode === 'b' || mode === 'lb'), onclick: tap(n) }, String(n))),
       h('button', { class: 'word wicket', onclick: () => {
         const start = { kind: mode, off };
         mode = 'bat'; off = 'bat';
@@ -211,15 +211,16 @@ function panel(S) {
 function players(S) {
   const I = last(S.innings);
   if (!I || I.done) return null;
-  const batter = (id, onStrike) => {
+  const batter = (id, facing) => {
     const r = id && I.batting[id];
-    return r && h('div', { class: 'line' + (onStrike ? ' strike' : '') }, h('span', {}, name(id) + (onStrike ? ' *' : '')),
-      h('span', {}, r.r + ' (' + r.b + ')  4s ' + r.f4 + '  6s ' + r.f6 + '  SR ' + (r.b ? (r.r * 100 / r.b).toFixed(0) : '-')));
+    return r && h('div', { class: 'bat' + (facing ? ' facing' : '') }, h('div', { class: 'bat-name' }, name(id)),
+      h('div', {}, h('b', {}, String(r.r)), h('span', { class: 'dim' }, ' (' + r.b + ')')),
+      h('div', { class: 'small dim' }, facing ? 'On strike' : r.f4 + ' fours, ' + r.f6 + ' sixes'));
   };
   const bowler = I.bowler && I.bowling[I.bowler];
-  return h('section', { class: 'card' }, batter(I.striker, true), batter(I.nonStriker, false),
-    bowler && h('div', { class: 'line', style: 'border-top:1px solid var(--line)' }, h('span', {}, name(I.bowler)), h('span', {}, CV.figures(S, bowler))),
-    h('div', { class: 'small dim' }, 'This over (' + I.over.runs + ')'), CV.ballStrip(I.over.balls),
+  return h('section', { class: 'card' }, h('div', { class: 'batters' }, batter(I.striker, true), batter(I.nonStriker, false)),
+    bowler && h('div', { class: 'line bowler' }, h('span', {}, 'Bowling: ', h('b', {}, name(I.bowler))), h('b', {}, CV.figures(S, bowler))),
+    h('div', { class: 'small dim' }, 'This over: ' + I.over.runs + (I.over.runs === 1 ? ' run' : ' runs')), CV.ballStrip(I.over.balls),
     I.overs.length > 0 && h('details', {}, h('summary', { class: 'small' }, 'Previous overs'), I.overs.slice(-4).reverse().map(o => CV.ballStrip(o.balls))));
 }
 

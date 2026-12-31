@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1c15">
+<title>New match | CricVerse</title><link rel="stylesheet" href="css/style.css"><script src="js/theme.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="index.html">CricVerse</a><div id="account"></div></header>
+<main style="max-width:860px">
+<h1>New match</h1>
+<form id="form" autocomplete="off">
+<div class="two">
+<fieldset class="card"><label>Team A<input name="nameA" maxlength="40" placeholder="Team name" required></label><label>Players <span id="countA" class="dim"></span><textarea name="playersA" placeholder="Rahul, Akash, Pratik" required></textarea></label></fieldset>
+<fieldset class="card"><label>Team B<input name="nameB" maxlength="40" placeholder="Team name" required></label><label>Players <span id="countB" class="dim"></span><textarea name="playersB" placeholder="Rohan, Sameer, Vikram" required></textarea></label></fieldset>
+</div>
+<p class="small dim">Separate names with commas or new lines. The teams can be different sizes.</p>
+<div class="card">
+<label>Overs per side<input name="overs" type="number" inputmode="numeric" min="1" max="50" value="8" required></label>
+<div id="overs" class="chips"></div>
+<div class="two">
+<label>Toss won by<select name="toss"><option value="A">Team A</option><option value="B">Team B</option></select></label>
+<label>Chose to<select name="decision"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></label>
+</div>
+<label>Ground (optional)<input name="ground" maxlength="60"></label>
+<label class="check"><input name="isPublic" type="checkbox" checked>Anyone with the link can watch</label>
+</div>
+<details class="card"><summary>Local rules</summary>
+<div class="two" style="margin-top:12px">
+<label>Most overs per bowler (0 = no limit)<input name="maxOvers" type="number" min="0" max="50" value="0"></label>
+<label>Runs for a wide<input name="wide" type="number" min="0" max="5" value="1"></label>
+<label>Runs for a no-ball<input name="noball" type="number" min="0" max="5" value="1"></label>
+</div>
+<label class="check"><input name="freeHit" type="checkbox" checked>Free hit after a no-ball</label>
+<label class="check"><input name="lastMan" type="checkbox">Last batter can bat alone</label>
+<label class="check"><input name="oneTip" type="checkbox">One tip, one hand catches are out</label>
+<label class="check"><input name="noLbw" type="checkbox">No LBW</label>
+<label class="check"><input name="retired" type="checkbox" checked>Retired hurt batters can return</label>
+<label class="check"><input name="consecutive" type="checkbox">Same bowler can bowl overs in a row</label>
+<label class="check"><input name="superOver" type="checkbox">Super Over if tied</label>
+</details>
+<div class="save"><button id="start" class="main">Create match</button></div>
+</form>
+</main>
+<script src="js/config.js"></script><script src="js/scoring-engine.js"></script><script src="js/offline-manager.js"></script><script src="js/firebase.js"></script><script src="js/app.js"></script><script src="js/new-match.js"></script>
+</body></html>

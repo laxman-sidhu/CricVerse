@@ -27,7 +27,7 @@ function draw() {
         h('div', { class: 'row', style: 'margin-top:8px' }, h('a', { class: 'btn', href: pageUrl('match.html', item.tid, mid) }, 'Scorecard'),
           h('button', { class: 'danger', onclick: () => remove(item) }, 'Delete')))));
     return h('div', { class: 'card' },
-      h('div', { class: 'row between' }, h('strong', {}, (item.info.emoji || '🏆') + ' ' + item.info.name), h('span', { class: 'small dim' }, item.info.status)),
+      h('div', { class: 'row between' }, h('strong', {}, (item.info.emoji || '🏆') + ' ' + item.info.name), h('span', { class: 'tag ' + item.info.status }, item.info.status)),
       h('p', { class: 'small dim' }, item.teams.length + ' teams · ' + item.fixtures + ' matches' + (item.info.startDate ? ' · ' + item.info.startDate : '')),
       item.info.championName && h('p', {}, '🏆 ' + item.info.championName + (item.info.runnerUpName ? ' beat ' + item.info.runnerUpName : '')),
       h('a', { class: 'btn main', href: link(item.tid) }, 'View tournament'));

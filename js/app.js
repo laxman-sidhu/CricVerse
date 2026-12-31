@@ -87,5 +87,31 @@ function accountButton(slot, onUser = () => {}) {
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-CV.app = { $, h, select, toast, cloud, store: CV.openStore(), waitOnline, share, pageUrl, accountButton, params: new URLSearchParams(location.search) };
+/* A score shown as number tiles. Digits that changed flip over. */
+function tiles(text, before = '') {
+  return h('span', { class: 'tiles', role: 'img', 'aria-label': text }, [...text].map((ch, i) =>
+    h('span', { class: 'tile' + (ch === '/' ? ' sep' : '') + (before && before[i] !== ch ? ' flip' : '') }, ch)));
+}
+
+const PAGES = [
+  ['index.html', 'Home', 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z'],
+  ['tournaments.html', 'Tournaments', 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a4 4 0 0 0 3 4M17 6h3v1a4 4 0 0 1-3 4'],
+  ['new-match.html', 'New match', 'M12 5v14M5 12h14'],
+  ['settings.html', 'Settings', 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0']
+];
+function buildNav() {
+  const brand = document.querySelector('.top .brand'), file = location.pathname.split('/').pop() || 'index.html';
+  if (!brand) return;
+  const current = ['tournament.html', 'join.html'].includes(file) ? 'tournaments.html' : file;
+  brand.after(h('nav', { class: 'nav', 'aria-label': 'Main' }, PAGES.map(([href, label, path]) => {
+    const link = h('a', { href, 'aria-current': href === current ? 'page' : null });
+    link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+    link.append(label);
+    return link;
+  })));
+  if ($('panel')) document.body.classList.add('scoring');
+}
+buildNav();
+
+CV.app = { tiles, $, h, select, toast, cloud, store: CV.openStore(), waitOnline, share, pageUrl, accountButton, params: new URLSearchParams(location.search) };
 })(globalThis);

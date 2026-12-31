@@ -391,6 +391,7 @@ function draw() {
   const waiting = Object.values(requests).filter(r => r.status === 'pending').length;
   $('tabs').replaceChildren(...Object.entries(TABS).filter(([key]) => key !== 'manage' || isHost()).map(([key, x]) => button(x[0] + (key === 'manage' && waiting ? ' (' + waiting + ')' : ''), () => { location.hash = key; }, key === tab ? 'on' : '')));
   $('content').replaceChildren(...TABS[tab][1]().flat().filter(Boolean));
+  $('content').className = 'tab-' + tab;
   if (isHost()) CV.archive.auto({ tid, t, view, matches, cards, redraw: later });
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(draw, 60); };
