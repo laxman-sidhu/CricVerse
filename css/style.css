@@ -1,0 +1,42 @@
+:root{--bg:#0d1512;--card:#15211c;--raised:#1c2c25;--line:#2a3d34;--green:#1f9d5b;--mint:#7be0ab;--text:#f2f7f4;--dim:#9db3a8;--bad:#ff7b72;--gold:#f5c451}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;min-height:100vh}
+a{color:var(--mint)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0b2a1b,var(--bg))}
+.brand{font-size:1.2rem;font-weight:800;color:var(--text);text-decoration:none}.brand span{color:#4cd38a}
+main{max-width:760px;margin:auto;padding:14px 14px 40px}
+h1{font-size:1.3rem;margin:.2rem 0 .8rem}h2{font-size:1.05rem;margin:0 0 10px}h3{font-size:.95rem;margin:16px 0 6px;color:var(--mint)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.dim{color:var(--dim)}.small{font-size:.85rem}.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.between{justify-content:space-between}
+.two{display:grid;gap:12px}@media(min-width:620px){.two{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.88rem;color:var(--dim);margin-bottom:10px}
+label.check{display:flex;gap:10px;align-items:center;color:var(--text)}label.check input{width:20px;height:20px;margin:0}
+input,select,textarea{width:100%;margin-top:4px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0b1310;color:var(--text);font:inherit}
+textarea{min-height:110px}
+button,.btn{display:inline-block;padding:11px 15px;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+.main{background:var(--green);border-color:var(--green)}.on{background:var(--gold);border-color:var(--gold);color:#1b1503}.danger{color:var(--bad)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pill{padding:6px 11px;border-radius:99px;font-size:.8rem}
+.pill.cloud{color:var(--mint)}.pill.offline,.pill.saving{color:var(--gold)}.pill.failed{color:var(--bad);border-color:var(--bad)}
+.score{font-size:2.5rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.live{color:var(--bad);font-weight:700;font-size:.8rem}
+.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}
+.strike{font-weight:700;color:var(--mint)}
+.balls{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ball{min-width:32px;height:32px;padding:0 7px;border-radius:99px;display:grid;place-items:center;background:var(--raised);font-size:.82rem;font-weight:700}
+.ball.four{background:#1d6fb8}.ball.six{background:#7a42c2}.ball.wkt{background:#c8372d}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button{min-height:62px;font-size:1.4rem;padding:4px}.pad .word{font-size:.92rem}.pad .wide{grid-column:span 2}
+.pad .wicket{background:#8f2a22;border-color:#8f2a22}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.choices button{min-height:52px}
+.bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}.bar button{min-height:52px}
+dialog{width:min(560px,calc(100vw - 20px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:16px}
+dialog::backdrop{background:#000a}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-weight:600}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9;max-width:92vw;padding:11px 16px;border-radius:10px;background:var(--green);font-weight:600}
+#toast.error{background:#a3322a}#toast[hidden]{display:none}
+@media print{body{background:#fff;color:#000}.top,.noprint,#toast{display:none!important}.card{background:#fff;border-color:#bbb}h3,.strike,.dim,th{color:#000}.ball{border:1px solid #777;color:#000;background:#fff!important}}
