@@ -1,0 +1,122 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "codes": {
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && ((newData.exists() && (!data.exists() || data.child('tid').val() === newData.child('tid').val()) && newData.parent().parent().child('tournaments').child(newData.child('tid').val()).child('info/hostUid').val() === auth.uid) || (!newData.exists() && data.exists() && root.child('tournaments').child(data.child('tid').val()).child('info/hostUid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['tid', 'name'])"
+      }
+    },
+
+    "tournaments": {
+      "$tid": {
+        ".read": "data.child('info/visibility').val() === 'public' || (auth != null && (data.child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).exists()))",
+        ".write": "auth != null && ((!data.exists() && newData.child('info/hostUid').val() === auth.uid && auth.token.firebase.sign_in_provider === 'google.com') || (data.child('info/hostUid').val() === auth.uid && (!newData.exists() || newData.child('info/hostUid').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['info', 'rules'])",
+        "info": {
+          ".validate": "newData.hasChildren(['name', 'visibility', 'status', 'hostUid'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+          "visibility": { ".validate": "newData.val() === 'public' || newData.val() === 'private'" },
+          "status": { ".validate": "newData.isString() && newData.val().matches(/^(draft|registration|upcoming|live|paused|completed|archived)$/)" }
+        },
+        "rules": { ".validate": "newData.isString() && newData.val().length < 5000" }
+      }
+    },
+
+    "private": {
+      "$tid": {
+        ".read": "auth != null && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        ".write": "auth != null && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid"
+      }
+    },
+
+    "members": {
+      "$tid": {
+        ".read": "auth != null && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        ".write": "auth != null && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".validate": "newData.child('role').isString() && newData.child('role').val().matches(/^(scorer|player|viewer)$/)"
+        }
+      }
+    },
+
+    "joinRequests": {
+      "$tid": {
+        ".read": "auth != null && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        ".write": "auth != null && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && newData.child('status').val() === 'pending' && data.child('status').val() !== 'approved' && root.child('codes').child(newData.child('code').val()).child('tid').val() === $tid",
+          ".validate": "newData.hasChildren(['name', 'code', 'status'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+          "teamId": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "emoji": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "photo": { ".validate": "newData.isString() && newData.val().length <= 40000" },
+          "code": { ".validate": "newData.isString()" },
+          "status": { ".validate": "newData.isString() && newData.val().matches(/^(pending|approved|rejected)$/)" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "locks": {
+      "$tid": {
+        ".write": "auth != null && !newData.exists() && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        "$mid": {
+          ".read": "auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).child('role').val() === 'scorer')",
+          ".write": "auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).child('role').val() === 'scorer')",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      }
+    },
+
+    "matches": {
+      "$tid": {
+        ".read": "root.child('tournaments').child($tid).child('info/visibility').val() === 'public' || (auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).exists()))",
+        ".write": "auth != null && !newData.exists() && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        "$mid": {
+          ".write": "auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || (data.exists() && newData.exists() && root.child('members').child($tid).child(auth.uid).child('role').val() === 'scorer'))",
+          ".validate": "newData.hasChildren(['info', 'setup'])",
+          "setup": { ".validate": "newData.isString() && newData.val().length < 30000" }
+        }
+      }
+    },
+
+    "events": {
+      "$tid": {
+        ".write": "auth != null && !newData.exists() && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        "$mid": {
+          ".read": "root.child('tournaments').child($tid).child('info/visibility').val() === 'public' || (auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).exists()))",
+          ".write": "auth != null && !newData.exists() && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+          "$eid": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('locks').child($tid).child($mid).val() === newData.child('dev').val() && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).child('role').val() === 'scorer')",
+            ".validate": "newData.hasChildren(['seq', 'dev', 'at', 'uid', 'data']) && newData.child('seq').isNumber() && newData.child('uid').val() === auth.uid && newData.child('data').isString() && newData.child('data').val().length < 4000"
+          }
+        }
+      }
+    },
+
+    "results": {
+      "$tid": {
+        ".read": "root.child('tournaments').child($tid).child('info/visibility').val() === 'public' || (auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).exists()))",
+        ".write": "auth != null && !newData.exists() && root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid",
+        "$mid": {
+          ".write": "auth != null && (root.child('tournaments').child($tid).child('info/hostUid').val() === auth.uid || root.child('members').child($tid).child(auth.uid).child('role').val() === 'scorer')",
+          ".validate": "newData.isString() && newData.val().length < 200000"
+        }
+      }
+    }
+  }
+}

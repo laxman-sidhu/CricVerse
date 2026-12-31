@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CricVerse Firebase check</title></head>
+<body style="font-family:system-ui;background:#0d1512;color:#fff;padding:24px">
+<h1>CricVerse Firebase check</h1>
+<p>Creates a small test tournament, checks the security rules, then deletes it.</p>
+<button id="go" disabled style="padding:14px 20px;font-size:1rem">Sign in with Google and check</button>
+<pre id="out" style="white-space:pre-wrap">Connecting...</pre>
+<script src="js/config.js"></script>
+<script src="js/scoring-engine.js"></script>
+<script src="js/offline-manager.js"></script>
+<script src="js/firebase.js"></script>
+<script>
+'use strict';
+const out = document.getElementById('out'), go = document.getElementById('go');
+const say = text => { out.textContent += '\n' + text; };
+const wait = async (test, what) => {
+  for (let i = 0; i < 150; i++) { if (test()) return; await new Promise(r => setTimeout(r, 100)); }
+  throw new Error('Timed out: ' + what);
+};
+let cloud;
+
+async function check() {
+  const base = CV_CONFIG.firebase.databaseURL.replace(/\/+$/, '');
+  const dbName = 'cricverse-check';
+  let tid, store, session, failed = false;
+  const step = async (name, run) => {
+    try { await run(); say('PASS  ' + name); }
+    catch (err) { failed = true; say('FAIL  ' + name + '\n      ' + (err.code || '') + ' ' + err.message); throw err; }
+  };
+  try {
+    await step('Google sign-in', () => cloud.signInHost());
+    await step('Connected to the database', () => wait(() => cloud.online, 'connection'));
+    await step('Create tournament', async () => { tid = (await cloud.createTournament({ name: 'CricVerse check' })).tid; });
+    await step('Score and save to the cloud', async () => {
+      store = await CV.openStore(dbName);
+      const squad = s => [1, 2, 3].map(n => ({ id: s + n, name: s + n }));
+      const setup = { rules: { overs: 1 }, teams: { A: { name: 'A', players: squad('a') }, B: { name: 'B', players: squad('b') } } };
+      const { mid } = await CV.createMatch({ store, tid, info: { name: 'Check' }, setup });
+      session = await CV.ScoringSession.open({ store, cloud, tid, mid, tapGap: 0 });
+      await session.add('innings', { bat: 'A', striker: 'a1', nonStriker: 'a2', bowler: 'b1' });
+      await session.ball({ runs: 4 });
+      await wait(() => session.status() === 'cloud' || session.status() === 'failed', 'cloud save');
+      if (session.error) throw session.error;
+    });
+    await step('Cloud copy gives the same score', async () => {
+      const events = await cloud.readEvents(tid, session.record.mid);
+      const S = CV.replay({ ...session.record.setup, events });
+      if (events.length !== 2 || S.innings[0].runs !== 4) throw new Error('Scores do not match');
+    });
+    await step('Public can watch without signing in', async () => {
+      const r = await fetch(base + '/matches/' + tid + '.json');
+      if (!r.ok || !await r.json()) throw new Error('HTTP ' + r.status);
+    });
+    await step('Public cannot change scores', async () => {
+      const r = await fetch(base + '/matches/' + tid + '/' + session.record.mid + '/live/a.json', { method: 'PUT', body: '"999/0"' });
+      if (r.ok) throw new Error('The write was accepted. Publish the CricVerse rules.');
+    });
+    await step('Saved balls cannot be overwritten', async () => {
+      let refused = false;
+      try { await cloud.pushEvents(tid, session.record.mid, [session.match.events[1]], CV.liveSnapshot(session.state), null); }
+      catch (err) { refused = true; }
+      if (!refused) throw new Error('The overwrite was accepted');
+    });
+  } catch (err) { /* already reported */ }
+  if (session) session.close();
+  if (store) { store.close(); indexedDB.deleteDatabase(dbName); }
+  if (tid) { try { await step('Delete test data', () => cloud.deleteTournament(tid)); } catch (err) { /* already reported */ } }
+  say(failed ? '\nSomething needs fixing. Copy this text and send it.' : '\nAll checks passed.');
+}
+
+$('test').onclick = async () => {
+  $('test').disabled = true;
+  try {
+    const t = templates();
+    const order = ['js/scoring-engine.js', 'js/tournament-engine.js', 'js/offline-manager.js', 'tests/scoring-tests.js', 'tests/recovery-tests.js'];
+    new Function(order.map(path => t[path]).join('\n'))();
+    const results = [...globalThis.CV.runTests(), ...await globalThis.CV.runRecoveryTests()];
+    const passed = results.filter(r => r.ok).length;
+    log('--- Tests ---');
+    results.forEach(r => log((r.ok ? 'PASS  ' : 'FAIL  ') + r.name + (r.error ? ' -> ' + r.error : '')));
+    status(passed + ' of ' + results.length + ' tests passed.', passed !== results.length);
+  } catch (error) { log('ERROR ' + error.message); status('Tests could not run: ' + error.message, true); }
+  $('test').disabled = false;
+};
+CV.connectFirebase(CV_CONFIG.firebase)
+  .then(c => { cloud = c; go.disabled = false; out.textContent = 'Ready.'; })
+  .catch(err => { out.textContent = 'Could not connect: ' + err.message; });
+</script>
+</body></html>

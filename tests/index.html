@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CricVerse tests</title></head>
+<body style="font-family:system-ui;background:#0d1512;color:#fff;padding:20px">
+<h1>CricVerse engine tests</h1><pre id="out" style="white-space:pre-wrap"></pre>
+<script src="../js/scoring-engine.js"></script>
+<script src="../js/tournament-engine.js"></script>
+<script src="scoring-tests.js"></script>
+<script>
+const results = CV.runTests();
+document.getElementById('out').textContent =
+  results.filter(r => r.ok).length + ' of ' + results.length + ' passed\n\n' +
+  results.map(r => (r.ok ? 'PASS  ' : 'FAIL  ') + r.name + (r.error ? '\n      ' + r.error : '')).join('\n');
+</script>
+</body></html>
