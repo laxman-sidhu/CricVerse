@@ -69,20 +69,7 @@ async function check() {
   say(failed ? '\nSomething needs fixing. Copy this text and send it.' : '\nAll checks passed.');
 }
 
-$('test').onclick = async () => {
-  $('test').disabled = true;
-  try {
-    const t = templates();
-    const order = ['js/scoring-engine.js', 'js/tournament-engine.js', 'js/offline-manager.js', 'tests/scoring-tests.js', 'tests/recovery-tests.js'];
-    new Function(order.map(path => t[path]).join('\n'))();
-    const results = [...globalThis.CV.runTests(), ...await globalThis.CV.runRecoveryTests()];
-    const passed = results.filter(r => r.ok).length;
-    log('--- Tests ---');
-    results.forEach(r => log((r.ok ? 'PASS  ' : 'FAIL  ') + r.name + (r.error ? ' -> ' + r.error : '')));
-    status(passed + ' of ' + results.length + ' tests passed.', passed !== results.length);
-  } catch (error) { log('ERROR ' + error.message); status('Tests could not run: ' + error.message, true); }
-  $('test').disabled = false;
-};
+go.onclick = async () => { go.disabled = true; out.textContent = ''; await check(); go.disabled = false; };
 CV.connectFirebase(CV_CONFIG.firebase)
   .then(c => { cloud = c; go.disabled = false; out.textContent = 'Ready.'; })
   .catch(err => { out.textContent = 'Could not connect: ' + err.message; });
