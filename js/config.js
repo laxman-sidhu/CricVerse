@@ -11,5 +11,5 @@ globalThis.CV_CONFIG = {
     "appId": "1:1254538567:web:cd020f3bf2827dd216a062"
   },
   "sheetId": "1wftnnUzDHEjCI5fWVyAYWN_p24o2mtjxyep4bdkzoP8",
-  "appsScriptUrl": ""
+  "appsScriptUrl": "https://script.google.com/macros/s/AKfycbxWkZbnNfbPiniIlxYC8JouQLdhi8YyA_eJi7kNbq1KJQ-W4gq7wXr02hk6PWkLOWvJ/exec"
 };
